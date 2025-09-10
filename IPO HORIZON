@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>IPO Horizon — Mobile Web App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:#f9fafb; --card:#fff; --accent:#0f172a; --muted:#6b7280; --success:#16a34a;
+      font-family:'Inter',sans-serif;
+    }
+    body { margin:0; background:var(--bg); color:var(--accent); }
+    .container{max-width:1100px;margin:0 auto;padding:16px}
+    h1,h2,h3{margin:0 0 8px 0}
+    .btn{display:inline-block;background:var(--accent);color:white;padding:14px 18px;border-radius:12px;font-weight:600;border:0;width:100%;max-width:300px;text-align:center;cursor:pointer}
+    .btn.secondary{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+    .card{background:var(--card);border-radius:14px;padding:16px;margin:10px 0;box-shadow:0 2px 6px rgba(0,0,0,0.05)}
+    .muted{color:var(--muted);font-size:0.95rem}
+    .grid{display:grid;gap:14px}
+    input,textarea{width:100%;padding:12px;border:1px solid #e2e8f0;border-radius:10px;margin-top:6px;font-size:1rem}
+    label{font-weight:600;display:block;margin-top:12px}
+    /* NAV BAR */
+    header{position:sticky;top:0;background:var(--card);z-index:10;padding:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,0.05)}
+    header .brand{font-weight:700;font-size:1.1rem}
+    nav.mobile-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid #e5e7eb;z-index:20}
+    nav.mobile-nav button{flex:1;padding:12px 0;border:0;background:none;font-weight:600;color:var(--muted);font-size:0.9rem}
+    nav.mobile-nav button.active{color:var(--accent)}
+    .view{padding-bottom:70px} /* space for nav */
+    .toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--accent);color:white;padding:10px 14px;border-radius:10px;font-size:0.9rem;display:none}
+    @media(min-width:768px){
+      nav.mobile-nav{display:none}
+      .view{padding-bottom:0}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">IPO Horizon</div>
+  </header>
+
+  <div class="container">
+    <!-- HOME -->
+    <section id="home" class="view">
+      <div class="card">
+        <h1>Be the first to invest in IPOs</h1>
+        <p class="muted">Access pre-market allocations, curated opportunities and tailored guidance.</p>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:10px">
+          <button class="btn" onclick="switchView('ipos')">View IPOs</button>
+          <button class="btn secondary" onclick="switchView('book')">Book Appointment</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Why IPO Horizon?</h3>
+        <p class="muted">Competitive entry prices and exclusive allocations, backed by FCA regulation.</p>
+      </div>
+    </section>
+
+    <!-- IPOs -->
+    <section id="ipos" class="view hidden">
+      <h2>Available IPOs</h2>
+      <div id="ipo-list"></div>
+    </section>
+
+    <!-- BOOK -->
+    <section id="book" class="view hidden">
+      <h2>Book Appointment</h2>
+      <form id="book-form" class="card">
+        <label>Full Name<input name="name" required></label>
+        <label>Email<input type="email" name="email" required></label>
+        <label>Preferred Date<input type="date" name="date" required></label>
+        <label>Notes<textarea name="notes"></textarea></label>
+        <button class="btn" type="submit">Book</button>
+      </form>
+    </section>
+
+    <!-- PROFILE -->
+    <section id="profile" class="view hidden">
+      <h2>Your Profile</h2>
+      <div class="card">
+        <h3>Appointments</h3>
+        <div id="appts-list" class="muted">No appointments yet.</div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="mobile-nav">
+    <button data-view="home" class="active">Home</button>
+    <button data-view="ipos">IPOs</button>
+    <button data-view="book">Book</button>
+    <button data-view="profile">Profile</button>
+  </nav>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SAMPLE_IPOS = [
+      { id:1, name:'Neotek Ltd', ticker:'NEO', price:1.25, date:'2025-10-01', status:'Upcoming' },
+      { id:2, name:'Lumenix PLC', ticker:'LUMN', price:6.5, date:'2025-09-20', status:'Open' }
+    ];
+    const views=document.querySelectorAll('.view');
+    const navBtns=document.querySelectorAll('nav button');
+    const toast=document.getElementById('toast');
+
+    function switchView(name){
+      views.forEach(v=>v.id===name?v.classList.remove('hidden'):v.classList.add('hidden'));
+      navBtns.forEach(b=>b.dataset.view===name?b.classList.add('active'):b.classList.remove('active'));
+      window.scrollTo({top:0,behavior:'smooth'});
+    }
+
+    navBtns.forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+
+    function showToast(msg){
+      toast.textContent=msg;toast.style.display='block';
+      setTimeout(()=>toast.style.display='none',2500);
+    }
+
+    // IPO list
+    function renderIPOs(){
+      const list=document.getElementById('ipo-list');list.innerHTML='';
+      SAMPLE_IPOS.forEach(ipo=>{
+        const card=document.createElement('div');
+        card.className='card';
+        card.innerHTML=`<h3>${ipo.name} (${ipo.ticker})</h3>
+          <p class="muted">£${ipo.price} · ${ipo.date}</p>
+          <button class="btn" onclick="requestIPO('${ipo.name}')">Request Access</button>`;
+        list.appendChild(card);
+      });
+    }
+    function requestIPO(name){showToast(`Request submitted for ${name}`)}
+
+    // Book form
+    const bookForm=document.getElementById('book-form');
+    bookForm.addEventListener('submit',e=>{
+      e.preventDefault();
+      const fd=new FormData(bookForm);
+      const appt={name:fd.get('name'),email:fd.get('email'),date:fd.get('date'),notes:fd.get('notes')};
+      const saved=JSON.parse(localStorage.getItem('appts')||'[]');saved.push(appt);
+      localStorage.setItem('appts',JSON.stringify(saved));
+      bookForm.reset();
+      renderAppointments();
+      switchView('profile');
+      showToast('Appointment booked');
+    });
+
+    function renderAppointments(){
+      const out=document.getElementById('appts-list');
+      const list=JSON.parse(localStorage.getItem('appts')||'[]');
+      if(list.length===0){out.textContent='No appointments yet.';return;}
+      out.innerHTML='<ul>'+list.map(a=>`<li>${a.date} — ${a.name}</li>`).join('')+'</ul>';
+    }
+
+    // init
+    renderIPOs();renderAppointments();
+  </script>
+</body>
+</html>
+            
